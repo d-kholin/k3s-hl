@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- namespace.yaml
+- configmap.yaml
+- startup.yaml
+- pvc.yaml
+- deployment.yaml
+- monica-service.yaml
+- postgres-deployment.yaml
+- postgres-service.yaml
+- networkpolicy.yaml
+- k8up-schedule.yaml
+generators:
+- ksops-generator.yaml

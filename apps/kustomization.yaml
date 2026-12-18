@@ -17,6 +17,7 @@ resources:
   - linkwarden/application.yaml
   - lubelogger/application.yaml
   - mealie/application.yaml
+  - monica/application.yaml
   - newt/application.yaml
   - omnitools/application.yaml
   - openwebui/application.yaml
