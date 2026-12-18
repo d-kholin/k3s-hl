@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: monica-storage-encrypted
+  namespace: monica
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    k8up.io/backup: 'true'
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: longhorn-encrypted
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: monica-pgdata-encrypted
+  namespace: monica
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    k8up.io/backup: 'false'
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: longhorn-encrypted
+  resources:
+    requests:
+      storage: 5Gi

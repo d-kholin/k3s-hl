@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: monica-startup
+  namespace: monica
+data:
+  remoteip.conf: |
+    # Preserve the Newt socket peer for Laravel proxy trust.
+  web.sh: |
+    #!/bin/sh
+    set -eu
+    exec entrypoint.sh apache-checked
+  background.sh: |
+    #!/bin/sh
+    set -eu
+    # Do not start jobs against an old schema: wait for this pod's web startup.
+    until php -r 'exit(@file_get_contents("http://127.0.0.1/up") === false ? 1 : 0);'; do sleep 2; done
+    # bootstrap/cache is container-local, not on the shared storage PVC.
+    # Cache independently; --build does NOT migrate or seed the database.
+    php artisan monica:setup --build --force
+    php artisan config:cache
+    exec "$1"
+  apache-checked: |
+    #!/bin/sh
+    set -eu
+    php artisan migrate --force
+    php artisan db:seed --force
+    php artisan config:cache
+    exec apache2-foreground

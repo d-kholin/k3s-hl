@@ -1,0 +1,188 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monica
+  namespace: monica
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: monica
+  template:
+    metadata:
+      labels:
+        app: monica
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 90
+      securityContext:
+        fsGroup: 33
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - image: ghcr.io/monicahq/monica:main-apache@sha256:407981c566802d16b9e5e1b4a9d167c6b1a1f8c484afd7364821708c4c91c5f3
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef:
+            name: monica-config
+        - secretRef:
+            name: monica-secrets
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 33
+          runAsGroup: 33
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: storage
+          mountPath: /var/www/html/storage
+        - name: startup
+          mountPath: /opt/monica
+          readOnly: true
+        - name: startup
+          mountPath: /etc/apache2/conf-enabled/remoteip.conf
+          subPath: remoteip.conf
+          readOnly: true
+        name: web
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 1000m
+            memory: 768Mi
+        command:
+        - /bin/sh
+        - /opt/monica/web.sh
+        env:
+        - name: PATH
+          value: /opt/monica:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+        ports:
+        - name: http
+          containerPort: 80
+        startupProbe:
+          httpGet:
+            path: /up
+            port: http
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 120
+        readinessProbe:
+          httpGet:
+            path: /up
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /up
+            port: http
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+      - image: ghcr.io/monicahq/monica:main-apache@sha256:407981c566802d16b9e5e1b4a9d167c6b1a1f8c484afd7364821708c4c91c5f3
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef:
+            name: monica-config
+        - secretRef:
+            name: monica-secrets
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 33
+          runAsGroup: 33
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: storage
+          mountPath: /var/www/html/storage
+        - name: startup
+          mountPath: /opt/monica
+          readOnly: true
+        name: queue
+        resources:
+          requests:
+            cpu: 25m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 384Mi
+        command:
+        - /bin/sh
+        - /opt/monica/background.sh
+        - queue.sh
+        startupProbe:
+          exec:
+            command: &id001
+            - /bin/sh
+            - -ec
+            - tr '\000' ' ' < /proc/1/cmdline | grep -q 'queue:work'
+          periodSeconds: 5
+          failureThreshold: 120
+        readinessProbe:
+          exec:
+            command: *id001
+          periodSeconds: 15
+          timeoutSeconds: 5
+      - image: ghcr.io/monicahq/monica:main-apache@sha256:407981c566802d16b9e5e1b4a9d167c6b1a1f8c484afd7364821708c4c91c5f3
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef:
+            name: monica-config
+        - secretRef:
+            name: monica-secrets
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 33
+          runAsGroup: 33
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: storage
+          mountPath: /var/www/html/storage
+        - name: startup
+          mountPath: /opt/monica
+          readOnly: true
+        name: scheduler
+        resources:
+          requests:
+            cpu: 25m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 384Mi
+        command:
+        - /bin/sh
+        - /opt/monica/background.sh
+        - cron.sh
+        startupProbe:
+          exec:
+            command: &id002
+            - /bin/sh
+            - -ec
+            - tr '\000' ' ' < /proc/1/cmdline | grep -q 'schedule:work'
+          periodSeconds: 5
+          failureThreshold: 120
+        readinessProbe:
+          exec:
+            command: *id002
+          periodSeconds: 15
+          timeoutSeconds: 5
+      volumes:
+      - name: storage
+        persistentVolumeClaim:
+          claimName: monica-storage-encrypted
+      - name: startup
+        configMap:
+          name: monica-startup
+          defaultMode: 365

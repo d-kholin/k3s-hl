@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: monica-config
+  namespace: monica
+data:
+  APP_NAME: Monica
+  APP_ENV: production
+  APP_DEBUG: 'false'
+  APP_URL: https://monica.thegriffiths.ca
+  MONICA_SELF_HOSTED: 'true'
+  MONICA_REGISTRATION_ENABLED: 'true'
+  MONICA_MAGIC_LINK_ENABLED: 'false'
+  MONICA_SEARCH_ENGINE_INDEXING: 'false'
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: '5432'
+  DB_DATABASE: monica
+  DB_USERNAME: monica
+  CACHE_STORE: database
+  QUEUE_CONNECTION: database
+  SESSION_DRIVER: database
+  SESSION_SECURE_COOKIE: 'true'
+  SCOUT_DRIVER: database
+  SCOUT_QUEUE: 'false'
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: info
+  MAIL_MAILER: log
+  MAIL_LOG_CHANNEL: stderr
+  MAIL_FROM_ADDRESS: monica@thegriffiths.ca
+  MAIL_FROM_NAME: Monica
+  LARAVEL_CLOUDFLARE_ENABLED: 'false'
+  APP_TRUSTED_PROXIES: 10.42.0.0/16
+  PHP_MEMORY_LIMIT: 256M
+  PHP_UPLOAD_LIMIT: 32M
