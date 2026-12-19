@@ -23,7 +23,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-      - image: ghcr.io/monicahq/monica:main-apache@sha256:407981c566802d16b9e5e1b4a9d167c6b1a1f8c484afd7364821708c4c91c5f3
+      - image: ghcr.io/monicahq/monica:main-apache@sha256:4fa83f17206deccd7ee11108f1b9adc9fa65c42c7c039fff1a9fb91b2356d478
         imagePullPolicy: IfNotPresent
         envFrom:
         - configMapRef:
@@ -86,7 +86,7 @@ spec:
           periodSeconds: 30
           timeoutSeconds: 5
           failureThreshold: 3
-      - image: ghcr.io/monicahq/monica:main-apache@sha256:407981c566802d16b9e5e1b4a9d167c6b1a1f8c484afd7364821708c4c91c5f3
+      - image: ghcr.io/monicahq/monica:main-apache@sha256:4fa83f17206deccd7ee11108f1b9adc9fa65c42c7c039fff1a9fb91b2356d478
         imagePullPolicy: IfNotPresent
         envFrom:
         - configMapRef:
@@ -132,7 +132,7 @@ spec:
             command: *id001
           periodSeconds: 15
           timeoutSeconds: 5
-      - image: ghcr.io/monicahq/monica:main-apache@sha256:407981c566802d16b9e5e1b4a9d167c6b1a1f8c484afd7364821708c4c91c5f3
+      - image: ghcr.io/monicahq/monica:main-apache@sha256:4fa83f17206deccd7ee11108f1b9adc9fa65c42c7c039fff1a9fb91b2356d478
         imagePullPolicy: IfNotPresent
         envFrom:
         - configMapRef:
