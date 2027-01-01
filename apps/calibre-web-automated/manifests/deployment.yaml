@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: calibre-web-automated
-          image: crocodilestick/calibre-web-automated:dev-492@sha256:8c3014fae6dc8bd4032af8ec816f48321c5607f03f0ce32876013a3915a47ff1
+          image: crocodilestick/calibre-web-automated:dev-492@sha256:206e45f8b5c9bb776c71a90904d2a5d128ae56abdfefdb023bf0aae01104f3ed
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
