@@ -103,6 +103,8 @@ spec:
                 secretKeyRef:
                   name: paperless-secrets
                   key: PAPERLESS_URL
+            - name: PAPERLESS_ALLOWED_HOSTS
+              value: "paperless.paperless"
             # OIDC SSO via allauth — contains the IdP hostname and client
             # secret, so the whole JSON blob lives in the SOPS secret.
             - name: PAPERLESS_APPS
